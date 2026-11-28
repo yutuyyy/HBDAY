@@ -164,7 +164,7 @@ recipientName:"Azra Sayangg",
 birthdayDate:"29 November 2009",
 pin:"291109",
 senderName:"Yuta",
-musicSrc:"music.mp3",
+musicSrc:"assets/music.mp3",
 gallery:[
 {src:"",caption:"hari yang paling kuingat",shape:"t"},
 {src:"",caption:"senyum yang bikin tenang",shape:""},
@@ -211,12 +211,36 @@ function check(){const pc=$("#pc");if(pin===CONFIG.pin){pc.classList.add("out");
 [...[1,2,3,4,5,6,7,8,9].map(String),"del","0","ok"].forEach(k=>{const b=T("button");b.textContent=k==="del"?"\u232B":k==="ok"?"\u2713":k;b.setAttribute("aria-label",k);if(k==="ok")b.className="ok";b.onclick=()=>press(k);$("#kp").append(b)});
 draw();
 addEventListener("keydown",e=>{if(!$("#pin").classList.contains("on"))return;if(/^\d$/.test(e.key))press(e.key);if(e.key==="Backspace")press("del");if(e.key==="Enter")press("ok")});
+
 /* music */
-const au=new Audio();au.loop=true;au.src=CONFIG.musicSrc;let on=false,ctx,iv,ni=0;const NT=[392,494,587,659,587,494,440,523,659,784,659,523];
-function tone(){const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=NT[ni++%NT.length]/2;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.09,ctx.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+1.3);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.4)}
-async function startM(){on=true;$("#mu").classList.add("on");try{await au.play()}catch(e){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();clearInterval(iv);tone();iv=setInterval(tone,650)}catch(_){}}}
-function stopM(){on=false;$("#mu").classList.remove("on");au.pause();clearInterval(iv)}
-$("#mu").onclick=()=>on?stopM():startM();
+const au = new Audio();
+au.loop = true;
+au.src = CONFIG.musicSrc;
+au.preload = "auto";
+
+let on = false;
+
+async function startM() {
+  try {
+    await au.play();
+    on = true;
+    $("#mu").classList.add("on");
+  } catch (e) {
+    console.error("Musik gagal diputar:", e);
+    alert("Musik tidak bisa diputar. Periksa lokasi file MP3.");
+  }
+}
+
+function stopM() {
+  on = false;
+  $("#mu").classList.remove("on");
+  au.pause();
+}
+
+$("#mu").onclick = () => {
+  if (on) stopM();
+  else startM();
+};
 /* gift */
 $("#gb").onclick=function(){if(this.classList.contains("open"))return;this.classList.add("open");confetti();if(!on)startM();setTimeout(()=>{show(null);document.body.classList.add("open");scrollTo(0,0);confetti();io()},1900)};
 /* scroll helpers */
