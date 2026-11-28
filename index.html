@@ -295,37 +295,87 @@ const im=$("#li");im.onerror=()=>{im.onerror=null;im.src=ph(gi)};im.src=g.src||p
 /* timeline */
 CONFIG.timeline.forEach(t=>{const e=T("div");e.className="ev";e.innerHTML=`<small></small><h3></h3><p></p>`;e.children[0].textContent=(t.date||"").toUpperCase();e.children[1].textContent=t.title;e.children[2].textContent=t.text;$("#tl").append(e)});
 /* jar */
-const N=CONFIG.gratitudeNotes,opened=new Set();
-let jr=`<path d="M70 40h120v18c18 8 30 22 30 44v150c0 20-14 34-34 34H74c-20 0-34-14-34-34V102c0-22 12-36 30-44z" fill="#f3d3d8" fill-opacity=".1" stroke="#f3d3d8" stroke-opacity=".6" stroke-width="2"/><rect x="62" y="22" width="136" height="22" rx="8" fill="#c9778a"/>`;
-N.forEach((n,i)=>{const col=i%3,row=Math.floor(i/3),x=78+col*38+(row%2)*8,y=262-Math.min(row,5)*32,r=((i*37)%50)-25;
-jr+=`<g class="note" tabindex="0" role="button" aria-label="Catatan ${i+1}" data-i="${i}" transform="translate(${x} ${y}) rotate(${r})"><rect x="-30" y="-14" width="60" height="28" rx="4" fill="#fbf1e6"/><path d="M-30 0h60" stroke="#d99aa8" stroke-width="1"/><circle r="4" fill="#c9778a"/></g>`});
+const N = CONFIG.gratitudeNotes;
+const opened = new Set();
+
+let jr = `
+<path d="M70 40h120v18c18 8 30 22 30 44v150c0 20-14 34-34 34H74c-20 0-34-14-34-34V102c0-22 12-36 30-44z"
+fill="#f3d3d8" fill-opacity=".1"
+stroke="#f3d3d8" stroke-opacity=".6" stroke-width="2"/>
+<rect x="62" y="22" width="136" height="22" rx="8" fill="#c9778a"/>
+`;
+
+N.forEach((n,i)=>{
+  const col=i%3;
+  const row=Math.floor(i/3);
+  const x=78+col*38+(row%2)*8;
+  const y=262-Math.min(row,5)*32;
+  const r=((i*37)%50)-25;
+
+  jr+=`
+  <g class="note"
+    tabindex="0"
+    role="button"
+    data-i="${i}"
+    transform="translate(${x} ${y}) rotate(${r})">
+    <rect x="-30" y="-14" width="60" height="28"
+      rx="4" fill="#fbf1e6"/>
+    <path d="M-30 0h60" stroke="#d99aa8"/>
+    <circle r="4" fill="#c9778a"/>
+  </g>`;
+});
+
 $("#jar").innerHTML=jr;
-const jc=()=>$("#jc").textContent=`${opened.size} / ${N.length} DIBUKA`;jc();
+
+function jc(){
+  $("#jc").textContent =
+    `${opened.size} / ${N.length} DIBUKA`;
+}
+jc();
+
+function showReason(i){
+  opened.add(i);
+
+  const note = document.querySelector(
+    `.note[data-i="${i}"]`
+  );
+
+  if(note) note.classList.add("rd");
+
+  jc();
+
+  mc.className = "";
+  mc.innerHTML = "";
+
+  const paper = document.createElement("div");
+  paper.className = "paper reason-popup";
+  paper.innerHTML = `
+    <p class="eyebrow"
+      style="color:#c9778a;text-align:center">
+      REASON ${i+1}
+    </p>
+    <p></p>
+  `;
+
+  paper.querySelector("p+p").textContent = N[i];
+
+  mc.appendChild(paper);
+
+  nav = null;
+  md.classList.add("on");
+}
+
 $$(".note").forEach(g=>{
-  const go=()=>{
-    const i=+g.dataset.i;
+  g.addEventListener("click",()=>{
+    showReason(Number(g.dataset.i));
+  });
 
-    opened.add(i);
-    g.classList.add("rd");
-    jc();
-
-    openM(`
-      <div class="paper reason-popup">
-        <p class="eyebrow" style="color:#c9778a;text-align:center">
-          REASON ${i+1}
-        </p>
-        <p></p>
-      </div>
-    `);
-
-    mc.querySelector(".paper p+p").textContent=N[i];
-  };
-
-  g.onclick=go;
-
-  g.onkeydown=e=>{
-    if(e.key==="Enter"||e.key===" ")go();
-  };
+  g.addEventListener("keydown",e=>{
+    if(e.key==="Enter" || e.key===" "){
+      e.preventDefault();
+      showReason(Number(g.dataset.i));
+    }
+  });
 });
   /* letter */
 CONFIG.letterText.split("\n\n").forEach(t=>{const p=T("p");p.textContent=t;$("#lp").append(p)});
