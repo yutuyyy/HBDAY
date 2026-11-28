@@ -301,8 +301,33 @@ N.forEach((n,i)=>{const col=i%3,row=Math.floor(i/3),x=78+col*38+(row%2)*8,y=262-
 jr+=`<g class="note" tabindex="0" role="button" aria-label="Catatan ${i+1}" data-i="${i}" transform="translate(${x} ${y}) rotate(${r})"><rect x="-30" y="-14" width="60" height="28" rx="4" fill="#fbf1e6"/><path d="M-30 0h60" stroke="#d99aa8" stroke-width="1"/><circle r="4" fill="#c9778a"/></g>`});
 $("#jar").innerHTML=jr;
 const jc=()=>$("#jc").textContent=`${opened.size} / ${N.length} DIBUKA`;jc();
-$$(".note").forEach(g=>{const go=()=>{const i=+g.dataset.i;opened.add(i);g.classList.add("rd");jc();openM(`<div class="paper" style="text-align:center"><p class="eyebrow" style="color:#c9778a">REASON ${i+1}</p><p></p></div>`);mc.querySelector("p+p").textContent=N[i]};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")go()}});
-/* letter */
+$$(".note").forEach(g=>{
+  const go=()=>{
+    const i=+g.dataset.i;
+
+    opened.add(i);
+    g.classList.add("rd");
+    jc();
+
+    openM(`
+      <div class="paper reason-popup">
+        <p class="eyebrow" style="color:#c9778a;text-align:center">
+          REASON ${i+1}
+        </p>
+        <p></p>
+      </div>
+    `);
+
+    mc.querySelector(".paper p+p").textContent=N[i];
+  };
+
+  g.onclick=go;
+
+  g.onkeydown=e=>{
+    if(e.key==="Enter"||e.key===" ")go();
+  };
+});
+  /* letter */
 CONFIG.letterText.split("\n\n").forEach(t=>{const p=T("p");p.textContent=t;$("#lp").append(p)});
 $("#sg").textContent="with love, "+CONFIG.senderName;
 $("#sl").onclick = function(){
