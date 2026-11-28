@@ -102,8 +102,39 @@ section{min-height:100svh;padding:12vh 20px;text-align:center;display:flex;flex-
 .seal:hover{transform:scale(1.08)}
 .paper{background:var(--cream);color:#4a1a26;border-radius:22px;max-width:520px;width:100%;padding:36px 28px;text-align:left;font-family:var(--serif);font-size:1.2rem;line-height:1.75;box-shadow:0 20px 60px #0007}
 .paper p+p{margin-top:1em}
-#lt{max-height:0;overflow:hidden;opacity:0;transition:max-height 1.6s ease,opacity 1.2s;width:100%;display:flex;justify-content:center}
-#lt.show{max-height:2400px;opacity:1;margin-top:26px}
+#lt{
+  display:grid;
+  grid-template-rows:0fr;
+  opacity:0;
+  transform:translateY(25px) scale(.96);
+  transition:
+    grid-template-rows .8s ease,
+    opacity .7s ease,
+    transform .8s cubic-bezier(.2,.8,.2,1);
+  width:100%;
+  justify-items:center;
+  margin-top:0;
+}
+
+#lt > .paper{
+  min-height:0;
+  overflow:hidden;
+  width:100%;
+  transform:scale(.98);
+  transform-origin:center top;
+  transition:transform .8s ease;
+}
+
+#lt.show{
+  grid-template-rows:1fr;
+  opacity:1;
+  transform:translateY(0) scale(1);
+  margin-top:26px;
+}
+
+#lt.show > .paper{
+  transform:scale(1);
+}
 .sig{font-style:italic;font-size:1.8rem;text-align:right;color:#8a2a42;margin-top:22px}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:34px}
 #md{position:fixed;inset:0;background:rgba(20,4,10,.82);display:grid;place-items:center;padding:20px;z-index:70;opacity:0;visibility:hidden;transition:.4s}
@@ -274,6 +305,23 @@ $$(".note").forEach(g=>{const go=()=>{const i=+g.dataset.i;opened.add(i);g.class
 /* letter */
 CONFIG.letterText.split("\n\n").forEach(t=>{const p=T("p");p.textContent=t;$("#lp").append(p)});
 $("#sg").textContent="with love, "+CONFIG.senderName;
-$("#sl").onclick=function(){$("#lt").classList.add("show");this.style.display="none";confetti();setTimeout(()=>$("#lt").scrollIntoView({behavior:rm?"auto":"smooth",block:"center"}),300)};
-$("#rs").onclick=()=>location.reload();
+$("#sl").onclick = function(){
+  const letter = $("#lt");
+
+  if(letter.classList.contains("show")) return;
+
+  this.disabled = true;
+  this.style.display = "none";
+
+  letter.classList.add("show");
+
+  confetti();
+
+  setTimeout(() => {
+    letter.scrollIntoView({
+      behavior: rm ? "auto" : "smooth",
+      block: "center"
+    });
+  }, 850);
+};
 </script></body></html>
