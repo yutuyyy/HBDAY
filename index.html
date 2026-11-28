@@ -164,7 +164,7 @@ recipientName:"Azra Sayangg",
 birthdayDate:"29 November 2009",
 pin:"291109",
 senderName:"Yuta",
-musicSrc:"music.mp3",
+musicSrc:"./music.mp3",
 gallery:[
 {src:"",caption:"hari yang paling kuingat",shape:"t"},
 {src:"",caption:"senyum yang bikin tenang",shape:""},
@@ -211,35 +211,36 @@ function check(){const pc=$("#pc");if(pin===CONFIG.pin){pc.classList.add("out");
 [...[1,2,3,4,5,6,7,8,9].map(String),"del","0","ok"].forEach(k=>{const b=T("button");b.textContent=k==="del"?"\u232B":k==="ok"?"\u2713":k;b.setAttribute("aria-label",k);if(k==="ok")b.className="ok";b.onclick=()=>press(k);$("#kp").append(b)});
 draw();
 addEventListener("keydown",e=>{if(!$("#pin").classList.contains("on"))return;if(/^\d$/.test(e.key))press(e.key);if(e.key==="Backspace")press("del");if(e.key==="Enter")press("ok")});
-
-/* music */
-const au = new Audio();
+/* MUSIC */
+const au = new Audio("./music.mp3");
 au.loop = true;
-au.src = CONFIG.musicSrc;
 au.preload = "auto";
-
 let on = false;
+
+au.addEventListener("error", () => {
+  console.error("MP3 ERROR:", au.error);
+});
 
 async function startM() {
   try {
     await au.play();
     on = true;
     $("#mu").classList.add("on");
+    console.log("MP3 berhasil diputar!");
   } catch (e) {
-    console.error("Musik gagal diputar:", e);
-    alert("Musik tidak bisa diputar. Periksa lokasi file MP3.");
+    console.error("Gagal memutar MP3:", e);
+    alert("Musik gagal diputar: " + e.message);
   }
 }
 
 function stopM() {
+  au.pause();
   on = false;
   $("#mu").classList.remove("on");
-  au.pause();
 }
 
 $("#mu").onclick = () => {
-  if (on) stopM();
-  else startM();
+  on ? stopM() : startM();
 };
 /* gift */
 $("#gb").onclick=function(){if(this.classList.contains("open"))return;this.classList.add("open");confetti();if(!on)startM();setTimeout(()=>{show(null);document.body.classList.add("open");scrollTo(0,0);confetti();io()},1900)};
