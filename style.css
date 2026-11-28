@@ -1,0 +1,19 @@
+.reason-popup {
+  animation: reasonPop .5s cubic-bezier(.18,.89,.32,1.28) both;
+  transform-origin:center center;
+}
+
+@keyframes reasonPop {
+  0% {
+    opacity:0;
+    transform:scale(.65) translateY(25px);
+  }
+  70% {
+    opacity:1;
+    transform:scale(1.04) translateY(-3px);
+  }
+  100% {
+    opacity:1;
+    transform:scale(1) translateY(0);
+  }
+}
